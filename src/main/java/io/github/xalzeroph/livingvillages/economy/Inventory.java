@@ -22,6 +22,21 @@ public final class Inventory {
         return Map.copyOf(quantities);
     }
 
+    /**
+     * Replace the observed stock from the host while preserving this inventory's
+     * identity and existing shipment endpoints. Zero amounts are omitted.
+     */
+    public void reconcile(Map<String, Long> observed) {
+        var replacement = new HashMap<String, Long>();
+        observed.forEach((resource, amount) -> {
+            Objects.requireNonNull(resource);
+            if (amount < 0) throw new IllegalArgumentException("Negative observed stock");
+            if (amount > 0) replacement.put(resource, amount);
+        });
+        quantities.clear();
+        quantities.putAll(replacement);
+    }
+
     /** Internal read traversal; the consumer must not mutate this inventory. */
     void forEachMaterial(BiConsumer<String, Long> consumer) {
         quantities.forEach(consumer);
