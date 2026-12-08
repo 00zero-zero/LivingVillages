@@ -37,10 +37,16 @@ public final class ProductionDemand {
      */
     public static long produce(Inventory inventory, Recipe recipe,
                                Map<String, Long> targets, long availableWork) {
+        return produce(inventory, recipe, targets, availableWork, Map.of());
+    }
+
+    public static long produce(Inventory inventory, Recipe recipe,
+                               Map<String, Long> targets, long availableWork,
+                               Map<String, Long> reserves) {
         if (availableWork < 0) {
             throw new IllegalArgumentException("Available work must be nonnegative");
         }
         long requested = Math.min(availableWork, requestedBatches(inventory, recipe, targets));
-        return requested == 0 ? 0 : inventory.produceUpTo(recipe, requested);
+        return requested == 0 ? 0 : inventory.produceUpTo(recipe, requested, reserves);
     }
 }
