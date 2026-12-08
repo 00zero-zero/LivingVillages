@@ -90,6 +90,11 @@ public final class Inventory {
 
     /** Maximum feasible simultaneous batch count at current stock. */
     public long maxProducibleBatches(Recipe recipe) {
+        return maxProducibleBatches(recipe, Map.of());
+    }
+
+    /** Limit net consumption to stock above the host's protected reserves. */
+    public long maxProducibleBatches(Recipe recipe, Map<String, Long> reserves) {
         Objects.requireNonNull(recipe);
         long limit = Long.MAX_VALUE;
         for (var material : recipe.materials()) {
@@ -99,6 +104,10 @@ public final class Inventory {
             }
             if (material.net() > 0) {
                 limit = Math.min(limit, (Long.MAX_VALUE - stock) / material.net());
+            } else if (material.net() < 0) {
+                long reserve = reserves.getOrDefault(material.resource(), 0L);
+                if (reserve < 0) throw new IllegalArgumentException("Negative reserve");
+                limit = Math.min(limit, Math.max(0, stock - reserve) / -material.net());
             }
             if (limit == 0) {
                 return 0;
@@ -119,8 +128,12 @@ public final class Inventory {
 
     /** Execute the largest feasible batch count up to the requested limit. */
     public long produceUpTo(Recipe recipe, long requested) {
+        return produceUpTo(recipe, requested, Map.of());
+    }
+
+    public long produceUpTo(Recipe recipe, long requested, Map<String, Long> reserves) {
         requirePositive(requested);
-        long batches = Math.min(requested, maxProducibleBatches(recipe));
+        long batches = Math.min(requested, maxProducibleBatches(recipe, reserves));
         if (batches > 0) {
             applyProduction(recipe, batches);
         }
