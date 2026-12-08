@@ -3,6 +3,7 @@ package io.github.xalzeroph.livingvillages.economy;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.BiConsumer;
 
 /**
  * Material quantities at one location in a settlement.
@@ -34,6 +35,11 @@ public final class Inventory {
         });
         quantities.clear();
         quantities.putAll(replacement);
+    }
+
+    /** Internal read traversal; the consumer must not mutate this inventory. */
+    void forEachMaterial(BiConsumer<String, Long> consumer) {
+        quantities.forEach(consumer);
     }
 
     public void receive(String resource, long amount) {

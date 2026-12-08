@@ -17,7 +17,7 @@ public final class MaterialLedger {
         var cargo = Collections.newSetFromMap(new IdentityHashMap<Shipment, Boolean>());
         for (var inventory : inventories) {
             if (locations.add(inventory)) {
-                add(total, inventory.snapshot());
+                inventory.forEachMaterial((resource, amount) -> accumulate(total, resource, amount));
             }
         }
         for (var shipment : shipments) {
@@ -29,7 +29,10 @@ public final class MaterialLedger {
     }
 
     private static void add(Map<String, BigInteger> total, Map<String, Long> amounts) {
-        amounts.forEach((resource, amount) ->
-                total.merge(resource, BigInteger.valueOf(amount), BigInteger::add));
+        amounts.forEach((resource, amount) -> accumulate(total, resource, amount));
+    }
+
+    private static void accumulate(Map<String, BigInteger> total, String resource, long amount) {
+        total.merge(resource, BigInteger.valueOf(amount), BigInteger::add);
     }
 }
