@@ -15,8 +15,8 @@ public final class Recipe {
     public Recipe(Map<String, Long> inputs, Map<String, Long> outputs) {
         this.inputs = Map.copyOf(inputs);
         this.outputs = Map.copyOf(outputs);
-        if (this.inputs.isEmpty() || this.outputs.isEmpty()) {
-            throw new IllegalArgumentException("A production recipe requires inputs and outputs");
+        if (this.inputs.isEmpty() && this.outputs.isEmpty()) {
+            throw new IllegalArgumentException("A recipe must consume or produce materials");
         }
         var compiled = new HashMap<String, Material>();
         this.inputs.forEach((resource, amount) -> {
