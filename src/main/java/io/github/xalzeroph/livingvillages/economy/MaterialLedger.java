@@ -28,6 +28,23 @@ public final class MaterialLedger {
         return Map.copyOf(total);
     }
 
+    /** Exact totals directly from detached state, without reconstructing inventories. */
+    public static Map<String, BigInteger> totals(SettlementSnapshot snapshot) {
+        var total = new HashMap<String, BigInteger>();
+        snapshot.stocks().values().forEach(amounts -> add(total, amounts));
+        snapshot.shipments().forEach(shipment -> add(total, shipment.cargo()));
+        return Map.copyOf(total);
+    }
+
+    /** Material changes between two complete snapshots; zero changes are omitted. */
+    public static Map<String, BigInteger> delta(SettlementSnapshot before, SettlementSnapshot after) {
+        var result = new HashMap<>(totals(after));
+        totals(before).forEach((resource, amount) ->
+                result.merge(resource, amount.negate(), BigInteger::add));
+        result.values().removeIf(amount -> amount.signum() == 0);
+        return Map.copyOf(result);
+    }
+
     private static void add(Map<String, BigInteger> total, Map<String, Long> amounts) {
         amounts.forEach((resource, amount) -> accumulate(total, resource, amount));
     }
