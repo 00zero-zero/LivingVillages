@@ -37,6 +37,15 @@ public final class Shipment {
                 : Optional.empty();
     }
 
+    static Shipment restoreInTransit(
+            Inventory origin, Inventory destination, Map<String, Long> cargo) {
+        var manifest = Map.copyOf(cargo);
+        if (manifest.isEmpty() || manifest.values().stream().anyMatch(amount -> amount <= 0)) {
+            throw new IllegalArgumentException("Invalid in-transit cargo");
+        }
+        return new Shipment(origin, destination, manifest);
+    }
+
     public Inventory origin() {
         return origin;
     }
