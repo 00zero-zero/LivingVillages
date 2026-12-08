@@ -6,32 +6,47 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** Host recipe registry indexed by resources it can produce in net quantities. */
+/** Host recipe registry indexed by net outputs and gross material requirements. */
 public final class RecipeCatalog {
     private final Map<String, Recipe> recipes;
     private final Map<String, List<String>> producers;
+    private final Map<String, List<String>> dependents;
 
     public RecipeCatalog(Map<String, Recipe> recipes) {
         this.recipes = Map.copyOf(recipes);
-        var index = new HashMap<String, List<String>>();
+        var outputIndex = new HashMap<String, List<String>>();
+        var inputIndex = new HashMap<String, List<String>>();
         this.recipes.forEach((id, recipe) -> {
             for (var material : recipe.materials()) {
                 if (material.net() > 0) {
-                    index.computeIfAbsent(material.resource(), key -> new ArrayList<>()).add(id);
+                    outputIndex.computeIfAbsent(material.resource(), key -> new ArrayList<>()).add(id);
+                }
+                if (material.required() > 0) {
+                    inputIndex.computeIfAbsent(material.resource(), key -> new ArrayList<>()).add(id);
                 }
             }
         });
+        producers = freeze(outputIndex);
+        dependents = freeze(inputIndex);
+    }
+
+    private static Map<String, List<String>> freeze(Map<String, List<String>> index) {
         index.replaceAll((resource, ids) -> List.copyOf(ids));
-        producers = Map.copyOf(index);
+        return Map.copyOf(index);
     }
 
     public Optional<Recipe> find(String id) {
         return Optional.ofNullable(recipes.get(id));
     }
 
-    /** No full registry scan is required to find candidate production recipes. */
+    /** Net producers, in unspecified order. */
     public List<String> producersOf(String resource) {
         return producers.getOrDefault(resource, List.of());
+    }
+
+    /** Recipes whose feasibility can change when this resource's stock changes. */
+    public List<String> dependentsOf(String resource) {
+        return dependents.getOrDefault(resource, List.of());
     }
 
     public Map<String, Recipe> recipes() {
