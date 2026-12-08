@@ -40,6 +40,33 @@ public final class Inventory {
         return true;
     }
 
+    /** Withdraw an entire cargo, or leave all resource quantities unchanged. */
+    public boolean withdrawAll(Map<String, Long> cargo) {
+        return changeCargo(cargo, false);
+    }
+
+    /** Receive an entire cargo if every resulting quantity is representable. */
+    public boolean receiveAll(Map<String, Long> cargo) {
+        return changeCargo(cargo, true);
+    }
+
+    private boolean changeCargo(Map<String, Long> cargo, boolean incoming) {
+        for (var entry : cargo.entrySet()) {
+            long amount = entry.getValue();
+            requirePositive(amount);
+            long stock = quantity(entry.getKey());
+            if (incoming ? amount > Long.MAX_VALUE - stock : amount > stock) {
+                return false;
+            }
+        }
+        for (var entry : cargo.entrySet()) {
+            String resource = entry.getKey();
+            long amount = entry.getValue();
+            store(resource, quantity(resource) + (incoming ? amount : -amount));
+        }
+        return true;
+    }
+
     /** Maximum feasible simultaneous batch count at current stock. */
     public long maxProducibleBatches(Recipe recipe) {
         Objects.requireNonNull(recipe);
