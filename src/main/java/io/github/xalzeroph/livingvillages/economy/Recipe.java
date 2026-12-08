@@ -1,17 +1,63 @@
 package io.github.xalzeroph.livingvillages.economy;
 
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
-/** A host-defined material transformation, expressed per production batch. */
-public record Recipe(Map<String, Long> inputs, Map<String, Long> outputs) {
-    public Recipe {
-        inputs = Map.copyOf(inputs);
-        outputs = Map.copyOf(outputs);
-        if (inputs.isEmpty() || outputs.isEmpty()) {
+/** An immutable host-defined material transformation, compiled once per recipe. */
+public final class Recipe {
+    private final Map<String, Long> inputs;
+    private final Map<String, Long> outputs;
+    private final List<Material> materials;
+
+    record Material(String resource, long required, long net) {}
+
+    public Recipe(Map<String, Long> inputs, Map<String, Long> outputs) {
+        this.inputs = Map.copyOf(inputs);
+        this.outputs = Map.copyOf(outputs);
+        if (this.inputs.isEmpty() || this.outputs.isEmpty()) {
             throw new IllegalArgumentException("A production recipe requires inputs and outputs");
         }
-        inputs.values().forEach(Recipe::requirePositive);
-        outputs.values().forEach(Recipe::requirePositive);
+        var compiled = new HashMap<String, Material>();
+        this.inputs.forEach((resource, amount) -> {
+            requirePositive(amount);
+            compiled.put(resource, new Material(resource, amount, -amount));
+        });
+        this.outputs.forEach((resource, amount) -> {
+            requirePositive(amount);
+            compiled.compute(resource, (key, input) -> input == null
+                    ? new Material(key, 0, amount)
+                    : new Material(key, input.required(), amount - input.required()));
+        });
+        materials = List.copyOf(compiled.values());
+    }
+
+    public Map<String, Long> inputs() {
+        return inputs;
+    }
+
+    public Map<String, Long> outputs() {
+        return outputs;
+    }
+
+    List<Material> materials() {
+        return materials;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof Recipe recipe
+                && inputs.equals(recipe.inputs) && outputs.equals(recipe.outputs);
+    }
+
+    @Override
+    public int hashCode() {
+        return 31 * inputs.hashCode() + outputs.hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return "Recipe[inputs=" + inputs + ", outputs=" + outputs + "]";
     }
 
     private static void requirePositive(long amount) {

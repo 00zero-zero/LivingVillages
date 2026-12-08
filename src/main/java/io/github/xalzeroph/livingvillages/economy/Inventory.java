@@ -44,20 +44,16 @@ public final class Inventory {
     public long maxProducibleBatches(Recipe recipe) {
         Objects.requireNonNull(recipe);
         long limit = Long.MAX_VALUE;
-        for (var input : recipe.inputs().entrySet()) {
-            limit = Math.min(limit, quantity(input.getKey()) / input.getValue());
+        for (var material : recipe.materials()) {
+            long stock = quantity(material.resource());
+            if (material.required() > 0) {
+                limit = Math.min(limit, stock / material.required());
+            }
+            if (material.net() > 0) {
+                limit = Math.min(limit, (Long.MAX_VALUE - stock) / material.net());
+            }
             if (limit == 0) {
                 return 0;
-            }
-        }
-        for (var output : recipe.outputs().entrySet()) {
-            String resource = output.getKey();
-            long net = output.getValue() - recipe.inputs().getOrDefault(resource, 0L);
-            if (net > 0) {
-                limit = Math.min(limit, (Long.MAX_VALUE - quantity(resource)) / net);
-                if (limit == 0) {
-                    return 0;
-                }
             }
         }
         return limit;
@@ -85,15 +81,12 @@ public final class Inventory {
 
     // Net changes avoid intermediate overflow when a recipe returns inputs.
     private void applyProduction(Recipe recipe, long batches) {
-        recipe.inputs().forEach((resource, amount) -> {
-            long net = recipe.outputs().getOrDefault(resource, 0L) - amount;
-            store(resource, quantity(resource) + net * batches);
-        });
-        recipe.outputs().forEach((resource, amount) -> {
-            if (!recipe.inputs().containsKey(resource)) {
-                store(resource, quantity(resource) + amount * batches);
+        for (var material : recipe.materials()) {
+            if (material.net() != 0) {
+                String resource = material.resource();
+                store(resource, quantity(resource) + material.net() * batches);
             }
-        });
+        }
     }
 
     private void store(String resource, long amount) {
