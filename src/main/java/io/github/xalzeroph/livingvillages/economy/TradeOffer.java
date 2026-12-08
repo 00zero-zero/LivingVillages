@@ -36,8 +36,8 @@ public final class TradeOffer {
         if (maxExecutableBatches(seller, buyer) < batches) {
             return false;
         }
-        seller.produce(outgoing, batches);
-        buyer.produce(incoming, batches);
+        seller.applyProduction(outgoing, batches);
+        buyer.applyProduction(incoming, batches);
         return true;
     }
 }

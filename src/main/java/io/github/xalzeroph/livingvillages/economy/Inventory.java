@@ -106,8 +106,9 @@ public final class Inventory {
         return batches;
     }
 
+    // Call only after checking feasibility on the owning simulation thread.
     // Net changes avoid intermediate overflow when a recipe returns inputs.
-    private void applyProduction(Recipe recipe, long batches) {
+    void applyProduction(Recipe recipe, long batches) {
         for (var material : recipe.materials()) {
             if (material.net() != 0) {
                 String resource = material.resource();
