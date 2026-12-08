@@ -40,35 +40,60 @@ public final class Inventory {
         return true;
     }
 
-    /**
-     * Execute complete batches in one inventory transaction. Insufficient
-     * input or arithmetic overflow cannot partially consume materials.
-     *
-     * <p>The cost is proportional to the distinct resources in the recipe,
-     * independent of the total inventory size and batch count.
-     */
-    public boolean produce(Recipe recipe, long batches) {
+    /** Maximum feasible simultaneous batch count at current stock. */
+    public long maxProducibleBatches(Recipe recipe) {
         Objects.requireNonNull(recipe);
-        requirePositive(batches);
-        var changes = new HashMap<String, Long>();
+        long limit = Long.MAX_VALUE;
         for (var input : recipe.inputs().entrySet()) {
-            String resource = input.getKey();
-            long required = Math.multiplyExact(input.getValue(), batches);
-            long available = quantity(resource);
-            if (available < required) {
-                return false;
+            limit = Math.min(limit, quantity(input.getKey()) / input.getValue());
+            if (limit == 0) {
+                return 0;
             }
-            changes.put(resource, available - required);
         }
         for (var output : recipe.outputs().entrySet()) {
             String resource = output.getKey();
-            long produced = Math.multiplyExact(output.getValue(), batches);
-            long remaining = changes.containsKey(resource)
-                    ? changes.get(resource) : quantity(resource);
-            changes.put(resource, Math.addExact(remaining, produced));
+            long net = output.getValue() - recipe.inputs().getOrDefault(resource, 0L);
+            if (net > 0) {
+                limit = Math.min(limit, (Long.MAX_VALUE - quantity(resource)) / net);
+                if (limit == 0) {
+                    return 0;
+                }
+            }
         }
-        changes.forEach(this::store);
+        return limit;
+    }
+
+    /** Execute exactly the requested batches, or leave stock unchanged. */
+    public boolean produce(Recipe recipe, long batches) {
+        requirePositive(batches);
+        if (maxProducibleBatches(recipe) < batches) {
+            return false;
+        }
+        applyProduction(recipe, batches);
         return true;
+    }
+
+    /** Execute the largest feasible batch count up to the requested limit. */
+    public long produceUpTo(Recipe recipe, long requested) {
+        requirePositive(requested);
+        long batches = Math.min(requested, maxProducibleBatches(recipe));
+        if (batches > 0) {
+            applyProduction(recipe, batches);
+        }
+        return batches;
+    }
+
+    // Net changes avoid intermediate overflow when a recipe returns inputs.
+    private void applyProduction(Recipe recipe, long batches) {
+        recipe.inputs().forEach((resource, amount) -> {
+            long net = recipe.outputs().getOrDefault(resource, 0L) - amount;
+            store(resource, quantity(resource) + net * batches);
+        });
+        recipe.outputs().forEach((resource, amount) -> {
+            if (!recipe.inputs().containsKey(resource)) {
+                store(resource, quantity(resource) + amount * batches);
+            }
+        });
     }
 
     private void store(String resource, long amount) {

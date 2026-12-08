@@ -17,7 +17,7 @@ Early development. This repository begins with a Java 21 simulation core. Minecr
 
 ## Implemented simulation core
 
-The economy package provides location-specific inventories, material shipments with delivery and return semantics, and immutable host-defined production recipes. Batch production consumes all inputs and credits all outputs in a single inventory transaction. A failed operation leaves the inventory unchanged.
+The economy package provides location-specific inventories, material shipments with delivery and return semantics, and immutable host-defined production recipes. Batch production consumes all inputs and credits all outputs in a single inventory transaction. A failed operation leaves the inventory unchanged. Production capacity, exact production and adaptive production share a single feasibility calculation that accounts for gross inputs and net output headroom. Work is proportional to the number of recipe resources, independent of stock size and batch count.
 
 ## Build
 
