@@ -36,13 +36,47 @@ public final class Inventory {
         if (available < amount) {
             return false;
         }
-        long remaining = available - amount;
-        if (remaining == 0) {
+        store(resource, available - amount);
+        return true;
+    }
+
+    /**
+     * Execute complete batches in one inventory transaction. Insufficient
+     * input or arithmetic overflow cannot partially consume materials.
+     *
+     * <p>The cost is proportional to the distinct resources in the recipe,
+     * independent of the total inventory size and batch count.
+     */
+    public boolean produce(Recipe recipe, long batches) {
+        Objects.requireNonNull(recipe);
+        requirePositive(batches);
+        var changes = new HashMap<String, Long>();
+        for (var input : recipe.inputs().entrySet()) {
+            String resource = input.getKey();
+            long required = Math.multiplyExact(input.getValue(), batches);
+            long available = quantity(resource);
+            if (available < required) {
+                return false;
+            }
+            changes.put(resource, available - required);
+        }
+        for (var output : recipe.outputs().entrySet()) {
+            String resource = output.getKey();
+            long produced = Math.multiplyExact(output.getValue(), batches);
+            long remaining = changes.containsKey(resource)
+                    ? changes.get(resource) : quantity(resource);
+            changes.put(resource, Math.addExact(remaining, produced));
+        }
+        changes.forEach(this::store);
+        return true;
+    }
+
+    private void store(String resource, long amount) {
+        if (amount == 0) {
             quantities.remove(resource);
         } else {
-            quantities.put(resource, remaining);
+            quantities.put(resource, amount);
         }
-        return true;
     }
 
     private static void requirePositive(long amount) {
