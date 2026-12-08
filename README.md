@@ -15,6 +15,10 @@ Early development. This repository begins with a Java 21 simulation core. Minecr
 - Settlement simulation is independent of presentation and can later be connected to Minecraft's server lifecycle.
 - Native Minecraft recipes, blocks, entities, and navigation should be reused rather than replaced by a parallel game system.
 
+## Implemented simulation core
+
+The economy package provides location-specific inventories, material shipments with delivery and return semantics, and immutable host-defined production recipes. Batch production consumes all inputs and credits all outputs in a single inventory transaction. A failed operation leaves the inventory unchanged.
+
 ## Build
 
 Compile the Java 21 source with the JDK. The Minecraft adapter and its loader-specific build will be introduced with the first playable integration.
