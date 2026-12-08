@@ -21,7 +21,13 @@ The economy package provides location-specific inventories, material shipments w
 
 ## Build
 
-Compile the Java 21 source with the JDK. The Minecraft adapter and its loader-specific build will be introduced with the first playable integration.
+Build the dependency-free Java 21 core with Python 3 and a JDK on your PATH:
+
+```sh
+python tools/build.py
+```
+
+The resulting `build/livingvillages.jar` can be loaded by a host application. Use `--output` to select another destination. The build uses isolated temporary classes and a stable archive timestamp. The Minecraft adapter and its loader-specific build will be introduced with the first playable integration.
 
 ## Contributing
 
