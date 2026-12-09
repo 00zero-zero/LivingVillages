@@ -1,4 +1,7 @@
-package io.github.xalzeroph.livingvillages.economy;
+package io.github.xalzeroph.livingvillages.production;
+
+import io.github.xalzeroph.livingvillages.economy.Inventory;
+import io.github.xalzeroph.livingvillages.economy.Recipe;
 
 import java.math.BigInteger;
 import java.util.HashMap;

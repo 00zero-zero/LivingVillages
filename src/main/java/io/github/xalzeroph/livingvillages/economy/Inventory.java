@@ -37,8 +37,8 @@ public final class Inventory {
         quantities.putAll(replacement);
     }
 
-    /** Internal read traversal; the consumer must not mutate this inventory. */
-    void forEachMaterial(BiConsumer<String, Long> consumer) {
+    /** Read-only traversal on the simulation thread; the consumer must not mutate this inventory. */
+    public void forEachMaterial(BiConsumer<String, Long> consumer) {
         quantities.forEach(consumer);
     }
 
@@ -140,9 +140,29 @@ public final class Inventory {
         return batches;
     }
 
+    /** Maximum simultaneous batches across two distinct inventories. */
+    public static long maxJointBatches(Inventory first, Recipe firstRecipe,
+            Inventory second, Recipe secondRecipe) {
+        if (first == second) return 0;
+        return Math.min(first.maxProducibleBatches(firstRecipe),
+                second.maxProducibleBatches(secondRecipe));
+    }
+
+    /** Apply both transformations after a shared preflight on the simulation thread. */
+    public static boolean produceTogether(Inventory first, Recipe firstRecipe,
+            Inventory second, Recipe secondRecipe, long batches) {
+        requirePositive(batches);
+        if (maxJointBatches(first, firstRecipe, second, secondRecipe) < batches) {
+            return false;
+        }
+        first.applyProduction(firstRecipe, batches);
+        second.applyProduction(secondRecipe, batches);
+        return true;
+    }
+
     // Call only after checking feasibility on the owning simulation thread.
     // Net changes avoid intermediate overflow when a recipe returns inputs.
-    void applyProduction(Recipe recipe, long batches) {
+    private void applyProduction(Recipe recipe, long batches) {
         for (var material : recipe.materials()) {
             if (material.net() != 0) {
                 String resource = material.resource();

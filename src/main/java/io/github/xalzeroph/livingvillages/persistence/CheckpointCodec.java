@@ -1,4 +1,4 @@
-package io.github.xalzeroph.livingvillages.economy;
+package io.github.xalzeroph.livingvillages.persistence;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;

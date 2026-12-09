@@ -6,14 +6,14 @@ Build the Java 21 core with `python tools/build.py`. The host can save a
 Inspect a checkpoint without modifying it:
 
 ```sh
-java -cp build/livingvillages.jar io.github.xalzeroph.livingvillages.economy.CheckpointTool inspect state.bin
+java -cp build/livingvillages.jar io.github.xalzeroph.livingvillages.cli.CheckpointTool inspect state.bin
 ```
 
 Advance all scheduled arrivals through a host-provided simulation tick and
 save the resulting checkpoint:
 
 ```sh
-java -cp build/livingvillages.jar io.github.xalzeroph.livingvillages.economy.CheckpointTool advance state.bin 120 next.bin
+java -cp build/livingvillages.jar io.github.xalzeroph.livingvillages.cli.CheckpointTool advance state.bin 120 next.bin
 ```
 
 This operation processes logistics arrival events, not villager behavior or

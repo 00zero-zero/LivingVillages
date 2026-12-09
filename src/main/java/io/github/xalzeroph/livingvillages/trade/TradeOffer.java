@@ -1,4 +1,7 @@
-package io.github.xalzeroph.livingvillages.economy;
+package io.github.xalzeroph.livingvillages.trade;
+
+import io.github.xalzeroph.livingvillages.economy.Inventory;
+import io.github.xalzeroph.livingvillages.economy.Recipe;
 
 import java.util.Map;
 
@@ -21,23 +24,11 @@ public final class TradeOffer {
     }
 
     public long maxExecutableBatches(Inventory seller, Inventory buyer) {
-        if (seller == buyer) {
-            return 0;
-        }
-        return Math.min(seller.maxProducibleBatches(outgoing),
-                buyer.maxProducibleBatches(incoming));
+        return Inventory.maxJointBatches(seller, outgoing, buyer, incoming);
     }
 
     /** Both sides settle together on the simulation thread, or neither changes. */
     public boolean execute(Inventory seller, Inventory buyer, long batches) {
-        if (batches <= 0) {
-            throw new IllegalArgumentException("Trade batches must be positive");
-        }
-        if (maxExecutableBatches(seller, buyer) < batches) {
-            return false;
-        }
-        seller.applyProduction(outgoing, batches);
-        buyer.applyProduction(incoming, batches);
-        return true;
+        return Inventory.produceTogether(seller, outgoing, buyer, incoming, batches);
     }
 }
