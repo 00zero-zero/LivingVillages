@@ -1,4 +1,4 @@
-package io.github.xalzeroph.livingvillages.economy;
+package io.github.xalzeroph.livingvillages.logistics;
 
 import java.util.*;
 

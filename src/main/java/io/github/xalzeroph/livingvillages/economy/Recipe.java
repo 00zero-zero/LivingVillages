@@ -10,7 +10,7 @@ public final class Recipe {
     private final Map<String, Long> outputs;
     private final List<Material> materials;
 
-    record Material(String resource, long required, long net) {}
+    public record Material(String resource, long required, long net) {}
 
     public Recipe(Map<String, Long> inputs, Map<String, Long> outputs) {
         this.inputs = Map.copyOf(inputs);
@@ -40,7 +40,8 @@ public final class Recipe {
         return outputs;
     }
 
-    List<Material> materials() {
+    /** Immutable, compiled gross requirements and net changes. */
+    public List<Material> materials() {
         return materials;
     }
 

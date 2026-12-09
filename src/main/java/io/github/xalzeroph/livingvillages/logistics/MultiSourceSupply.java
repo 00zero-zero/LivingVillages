@@ -1,4 +1,6 @@
-package io.github.xalzeroph.livingvillages.economy;
+package io.github.xalzeroph.livingvillages.logistics;
+
+import io.github.xalzeroph.livingvillages.economy.Inventory;
 
 import java.util.ArrayList;
 import java.util.Comparator;

@@ -1,4 +1,8 @@
-package io.github.xalzeroph.livingvillages.economy;
+package io.github.xalzeroph.livingvillages.accounting;
+
+import io.github.xalzeroph.livingvillages.economy.Inventory;
+import io.github.xalzeroph.livingvillages.logistics.SettlementSnapshot;
+import io.github.xalzeroph.livingvillages.logistics.Shipment;
 
 import java.math.BigInteger;
 import java.util.Collections;

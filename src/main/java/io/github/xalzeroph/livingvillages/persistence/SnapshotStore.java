@@ -1,4 +1,6 @@
-package io.github.xalzeroph.livingvillages.economy;
+package io.github.xalzeroph.livingvillages.persistence;
+
+import io.github.xalzeroph.livingvillages.logistics.SettlementSnapshot;
 
 import java.io.IOException;
 import java.io.OutputStream;
